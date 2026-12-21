@@ -17,13 +17,13 @@ DEFAULT_CONFIG_PATH = BASE_DIR / "google-ads.yaml"
 mcp = MCPServer(
     "google-keyword-planner",
     instructions=(
-        "MCP server untuk riset keyword organik menggunakan Google Ads API "
-        "(KeywordPlanIdeaService) dan Google Autocomplete. Gunakan "
-        "list_accessible_customers untuk cek Customer ID, search_geo_targets "
-        "untuk cari ID lokasi, get_google_autocomplete untuk menggali long-tail "
-        "& pertanyaan segar, generate_keyword_ideas untuk ide keyword berfilter "
-        "(termasuk filter volume KGR <= 250), dan get_historical_metrics untuk "
-        "metrik volume, tren naik/turun otomatis, serta musiman."
+        "Local MCP server for organic keyword research using the Google Ads API "
+        "(KeywordPlanIdeaService) and Google Autocomplete. Use "
+        "list_accessible_customers to verify Customer IDs, search_geo_targets "
+        "to look up location IDs, get_google_autocomplete to mine fresh "
+        "long-tail queries and questions, generate_keyword_ideas for filtered "
+        "keyword discovery, and get_historical_metrics for search volumes, "
+        "automatic trend analysis, and seasonality."
     ),
 )
 
@@ -341,7 +341,7 @@ def generate_keyword_ideas(
         include_adult_keywords: Sertakan keyword dewasa (default False).
         include_monthly_breakdown: Sertakan rincian volume per bulan (default False).
         min_monthly_searches: Filter minimum rata-rata pencarian bulanan (opsional).
-        max_monthly_searches: Filter maksimum rata-rata pencarian bulanan (opsional, mis. 250 untuk kandidat Keyword Golden Ratio / KGR).
+        max_monthly_searches: Filter maksimum rata-rata pencarian bulanan (opsional, mis. 250 untuk low-volume fast-ranking long-tail).
         max_competition_index: Filter maksimum indeks kompetisi 0-100 (opsional, mis. 40 untuk low competition).
         include_terms: Hanya tampilkan keyword yang mengandung salah satu kata/frasa ini (case-insensitive).
         exclude_terms: Buang keyword yang mengandung salah satu kata/frasa ini (case-insensitive).

@@ -1,109 +1,107 @@
 ---
 name: keyword-research
 description: >-
-  Riset keyword organik untuk SEO, blog, konten, dan affiliate menggunakan data
-  live dari MCP server `google-keyword-planner` (Google Ads API
-  KeywordPlanIdeaService + Google Autocomplete), analisis tren otomatis, SERP
-  Reality Check, dan prinsip Keyword Golden Ratio (KGR). Aktifkan skill ini saat
-  user meminta riset keyword, cari ide keyword, cek volume pencarian, cek tingkat
-  kompetisi atau nilai komersial (CPC), analisis keyword dari URL kompetitor,
-  mencari quick-win/low-competition atau KGR, membuat content cluster/ide artikel
-  SEO, atau cek tren musiman keyword.
+  Organic keyword research for SEO, blogs, content marketing, and affiliate
+  sites using live data from the `google-keyword-planner` MCP server (Google
+  Ads API KeywordPlanIdeaService + Google Autocomplete), automatic trend
+  analysis, page-1 SERP reality checks, and low-competition title-saturation
+  filtering. Activate whenever the user asks for keyword research, keyword
+  ideas, search volume, CPC/commercial value, competitor URL keyword analysis,
+  low-competition quick wins, seasonal trend checks, or SEO content clusters.
 ---
 
 # Keyword Research Skill (`google-keyword-planner` MCP)
 
-Skill lintas-agent untuk riset keyword organik (SEO, blog, konten, dan affiliate) berbasis data nyata dari **Google Keyword Planner**, **Google Autocomplete**, analisis tren otomatis, **SERP Reality Check**, dan prinsip **Keyword Golden Ratio (KGR)**.
+A cross-agent workflow for organic keyword research (SEO, blogs, content, and affiliate) backed by live data from **Google Keyword Planner**, **Google Autocomplete**, automatic trend analysis, and **SERP Reality Checks**.
 
-> **Prasyarat:** MCP server `google-keyword-planner` sudah terpasang dan terhubung ke client AI Anda (Antigravity, Claude Code, Cursor, Codex, Gemini CLI, atau MCP client lainnya).
+> **Prerequisite:** The `google-keyword-planner` MCP server must be installed and connected to your AI client (Antigravity, Claude Code, Cursor, Codex, Gemini CLI, or any MCP-compatible agent).
 
 ---
 
-## Tool MCP yang Digunakan (`google-keyword-planner`)
+## MCP Tools (`google-keyword-planner`)
 
-1. **`generate_keyword_ideas`** *(utama)*
-   - Mencari ide keyword dari `keywords` (maks. 20 seed) dan/atau `page_url` (halaman kompetitor atau website sendiri).
-   - Filter bawaan: `min_monthly_searches`, `max_monthly_searches` (gunakan `<= 250` untuk mode KGR), `max_competition_index` (0–100), `include_terms`, `exclude_terms`, `sort_by`, dan `limit`.
-   - Otomatis menyertakan `trend_summary` (`direction`, `trend_3m_pct`, `yoy_pct`, `seasonality`, `peak_month`).
+1. **`generate_keyword_ideas`** *(primary)*
+   - Discovers keyword ideas from `keywords` (up to 20 seeds) and/or `page_url` (competitor or own page).
+   - Built-in filters: `min_monthly_searches`, `max_monthly_searches`, `max_competition_index` (0–100), `include_terms`, `exclude_terms`, `sort_by`, and `limit`.
+   - Automatically includes `trend_summary` (`direction`, `trend_3m_pct`, `yoy_pct`, `seasonality`, `peak_month`).
 2. **`get_google_autocomplete`**
-   - Menggali saran *long-tail keyword* dan pertanyaan segar langsung dari Google Search Autocomplete (`expand_questions=True`, opsional `expand_alphabet=True`).
-   - Selalu lanjutkan dengan `get_historical_metrics` untuk mendapatkan volume pencarian dan trennya di Google Keyword Planner.
+   - Mines fresh long-tail queries and questions directly from Google Search Autocomplete (`expand_questions=True`, optional `expand_alphabet=True`).
+   - Always follow up with `get_historical_metrics` to get real search volumes and trend summaries.
 3. **`get_historical_metrics`**
-   - Mengambil volume pencarian bulanan, kompetisi, nilai CPC, serta `trend_summary` otomatis (dan rincian 12 bulan bila `include_monthly_breakdown=True`) untuk daftar keyword spesifik (hingga 10.000 keyword).
+   - Fetches monthly search volume, competition index, CPC range, and `trend_summary` (plus 12-month breakdowns when `include_monthly_breakdown=True`) for specific keyword lists (up to 10,000 keywords).
 4. **`search_geo_targets`** & **`list_accessible_customers`**
-   - Mencari ID lokasi Google (`geo_target_ids`) untuk kota/provinsi/negara target dan mengecek Customer ID aktif.
+   - Resolves Google location IDs (`geo_target_ids`) for cities, regions, or countries, and lists accessible Google Ads Customer IDs.
 
 ---
 
-## Referensi Cepat ID Bahasa & Lokasi
+## Quick Reference: Language & Geo Target IDs
 
-| Bahasa | `language_id` | Lokasi | `geo_target_ids` |
+| Language | `language_id` | Location | `geo_target_ids` |
 | :--- | :---: | :--- | :---: |
-| Bahasa Indonesia | `"1025"` *(default)* | Indonesia | `["2360"]` *(default)* |
+| Indonesian | `"1025"` *(default)* | Indonesia | `["2360"]` *(default)* |
 | English | `"1000"` | United States | `["2840"]` |
 | Malay | `"1102"` | Malaysia | `["2458"]` |
 | Japanese | `"1005"` | Singapore | `["2702"]` |
-| — | — | Global (semua lokasi) | `[]` |
+| — | — | Global (all locations) | `[]` |
 
-Untuk kota/provinsi spesifik (mis. Jakarta, Surabaya, Bali, Bandung), panggil `search_geo_targets` terlebih dahulu.
-
----
-
-## Alur Kerja Riset Keyword Organik
-
-### 1. Tentukan Target & Mode Riset
-- Default lokasi/bahasa: **Indonesia (`2360`) & Bahasa Indonesia (`1025`)** untuk prompt bahasa Indonesia, atau **US (`2840`) & English (`1000`)** untuk prompt bahasa Inggris (kecuali user menyebut lokasi lain).
-- Sesuaikan fokus dengan tujuan user:
-  - **SEO Blog / Trafik Organik:** prioritaskan volume stabil/naik (`RISING`/`STABLE`), *long-tail*, dan halaman 1 yang masih bisa ditembus.
-  - **Konten Affiliate / Review Produk:** prioritaskan *Commercial* & *Transactional* (`terbaik`, `review`, `harga`, `rekomendasi`, `vs`) — gunakan CPC semata sebagai **indikator nilai komersial** (makin tinggi CPC, biasanya makin tinggi minat beli).
-  - **Mode KGR (Website Baru / Cepat Ranking):** cari keyword dengan volume pencarian **<= 250/bln** yang sedikit kompetitornya di judul halaman (lihat bagian KGR di bawah).
-
-### 2. Gali & Saring Keyword (Kombinasi GKP + Autocomplete)
-- **Dari topik/niche:** panggil `generate_keyword_ideas` (3–8 seed variatif; bisa dibagi 2–3 batch sudut topik agar cakupan ide luas) **dan** `get_google_autocomplete` untuk menangkap pertanyaan/long-tail segar yang sering terlewat di GKP.
-- **Validasi hasil Autocomplete:** kirim daftar saran terbaik dari `get_google_autocomplete` ke `get_historical_metrics` agar mendapat angka volume dan `trend_summary`.
-- **Dari kompetitor:** masukkan URL kompetitor ke `page_url` pada `generate_keyword_ideas`.
-- **Perhatikan `trend_summary`:** prioritaskan keyword bertren `RISING` atau `STABLE` (*EVERGREEN*), dan beri catatan khusus jika `DECLINING` atau `SEASONAL` (cantumkan `peak_month`-nya).
-
-### 3. Klasifikasi Search Intent & Anti-Kanibalisasi
-Kelompokkan keyword berdasarkan **Search Intent**:
-- **Informational:** belajar/solusi (*cara, apa itu, tips, manfaat, penyebab*).
-- **Commercial:** membandingkan sebelum beli (*terbaik, rekomendasi, review, perbandingan, vs*).
-- **Transactional:** siap beli/bertindak (*harga, jual, beli, promo, sewa, jasa*).
-- **Navigational:** mencari merek/situs tertentu.
-
-Gabungkan variasi keyword yang *intent* dan hasil SERP-nya identik ke dalam **1 artikel yang sama** untuk mencegah *keyword cannibalization*.
-
-### 4. SERP Reality Check (Wajib untuk 3–5 Kandidat Terbaik)
-Ingat: `competition_index` di Keyword Planner adalah kompetisi pengiklan, **bukan** kesulitan ranking organik.
-- Gunakan tool pencarian web yang tersedia di agent Anda (mis. `WebSearch` / `search_web` / browser search) pada 3–5 kandidat keyword terbaik untuk mengecek siapa yang mengisi halaman 1 Google:
-  - **Mudah (Easy Win):** banyak forum/UGC (Quora, Reddit, Kaskus, TikTok, Facebook), artikel lawas, atau judul yang tidak menjawab keyword secara langsung.
-  - **Menengah:** blog niche/media menengah, tapi konten masih bisa dibuat jauh lebih lengkap/terbaru.
-  - **Berat (Hard):** didominasi marketplace raksasa, brand resmi, atau situs otoritas tinggi/pemerintah yang membahas topik sama persis.
-
-### 5. Prinsip Keyword Golden Ratio (KGR)
-Gunakan saat user mencari keyword cepat tembus halaman 1 (terutama untuk blog/website baru):
-- **Rumus:** `KGR = (Jumlah hasil allintitle:"keyword") / (Avg. Monthly Searches)`
-- **Syarat volume:** idealnya **`avg_monthly_searches` antara 20–250** (filter cepat dengan `min_monthly_searches=20, max_monthly_searches=250`).
-- **Interpretasi:**
-  - **`KGR < 0,25`** -> **Gold / Sangat Bagus** (peluang besar cepat masuk halaman 1–2 setelah terindeks).
-  - **`0,25 – 1,00`** -> **Cukup Bagus** (masih bisa bersaing dengan konten lebih kuat).
-  - **`KGR > 1,00`** -> **Sulit** (sudah terlalu banyak halaman menargetkan judul tersebut).
-- **Cara eksekusi yang jujur & akurat:**
-  1. Hitung otomatis batas aman untuk setiap kandidat: **`Maks. allintitle (KGR < 0,25) = floor(0,25 * volume)`** (mis. volume 200 -> harus `< 50` hasil `allintitle`).
-  2. Cek saturasi judul halaman 1 lewat tool pencarian web yang tersedia.
-  3. **Jangan pernah mengarang angka `allintitle` eksak.** Jika jumlah exact count tidak tersedia dari hasil pencarian, sertakan tautan cek 1-klik `https://www.google.com/search?q=allintitle:"<keyword>"` di tabel agar user bisa langsung memverifikasi angka `allintitle`.
+For specific cities or provinces, call `search_geo_targets` first.
 
 ---
 
-## Format Output
+## Organic Keyword Research Workflow
 
-1. **Ringkasan Temuan (2–4 poin):** total ide ditemukan, peluang terbaik berdasarkan volume + tren + SERP, dan temuan KGR (bila relevan).
-2. **Tabel Keyword Utama / Quick-Win:** kolom `Keyword | Volume/bln | Tren (12B / Pola) | Intent | SERP Reality Check | Nilai Komersial (CPC)`.
-3. **Tabel Kandidat KGR (bila volume <= 250 dicari):** kolom `Keyword | Volume/bln | Maks. allintitle (<0,25) | Intent / CPC | Link Cek allintitle`.
-4. **Rekomendasi Content Cluster / Ide Artikel:** susun menjadi **1 Pillar Page** + **3–5 Supporting Articles** (bebas kanibalisasi) lengkap dengan saran judul dan target keyword utama + turunannya.
+### 1. Define Target & Research Mode
+- Match the user's language in your final response. Default location/language: **Indonesia (`2360`) / Indonesian (`1025`)** for Indonesian prompts, or **United States (`2840`) / English (`1000`)** for English prompts, unless specified otherwise.
+- Align prioritization with the user's goal:
+  - **SEO Blog / Organic Traffic:** prioritize `RISING` or `STABLE` (*EVERGREEN*) long-tail queries with weak page-1 competition.
+  - **Affiliate / Product Reviews:** prioritize *Commercial* and *Transactional* intent (`best`, `review`, `price`, `vs`, `terbaik`, `rekomendasi`, `harga`). Treat CPC strictly as a **commercial-value signal** (higher CPC usually indicates stronger buyer intent), not an ad-buying recommendation.
+  - **Fast-Ranking Mode (New / Low-Authority Sites):** prioritize low-volume long-tail keywords (`20–250` monthly searches) with minimal exact-title competition (see Step 5).
+
+### 2. Mine & Filter Keywords (GKP + Autocomplete)
+- **Topic/Niche:** call `generate_keyword_ideas` (3–8 varied seeds; split into 2–3 distinct angle batches when broad coverage is needed) **and** `get_google_autocomplete` to capture fresh questions and long-tail phrasing that Keyword Planner often omits.
+- **Validate Autocomplete:** pass the best suggestions from `get_google_autocomplete` into `get_historical_metrics` to get verified search volumes and `trend_summary`.
+- **Competitor URL:** pass the URL into `page_url` on `generate_keyword_ideas`.
+- **Evaluate `trend_summary`:** favor `RISING` or `STABLE` (*EVERGREEN*) keywords; flag `DECLINING` or `SEASONAL` keywords along with their `peak_month`.
+
+### 3. Search Intent Classification & Anti-Cannibalization
+Classify relevant keywords by **Search Intent**:
+- **Informational:** learning or problem-solving (*how to, what is, tips, why, cara, penyebab*).
+- **Commercial:** comparing options before buying (*best, review, vs, comparison, terbaik, rekomendasi*).
+- **Transactional:** ready to buy or act (*price, buy, discount, near me, harga, jual, promo*).
+- **Navigational:** brand or specific website queries.
+
+Group near-identical variations that share the same intent and SERP into **one single article** to prevent keyword cannibalization.
+
+### 4. SERP Reality Check (Top 3–5 Candidates)
+Remember: `competition_index` in Keyword Planner measures **advertiser competition**, not organic SEO difficulty.
+- Use your agent's available web search tool (e.g., `WebSearch` / `search_web` / browser search) on the top 3–5 candidates to inspect page-1 results:
+  - **Easy Win:** forums/UGC (Reddit, Quora, Kaskus, TikTok), outdated posts, or pages whose titles do not directly answer the query.
+  - **Medium:** niche blogs or mid-tier media that can be beaten with fresher, deeper, better-structured content.
+  - **Hard:** dominated by major marketplaces, official brands, or high-authority editorial sites directly targeting the exact query.
+
+### 5. Internal Fast-Ranking Title-Saturation Filter (Silent Heuristic)
+When identifying low-competition, fast-ranking long-tail opportunities (especially for newer websites), apply this internal heuristic:
+- Filter candidates with **`avg_monthly_searches` between 20 and 250** (`min_monthly_searches=20, max_monthly_searches=250`).
+- Internally evaluate title saturation using the ratio **`exact allintitle count / avg_monthly_searches`**:
+  - `< 0.25` → **High Priority / Fast-Ranking**
+  - `0.25 – 1.00` → **Moderate Opportunity**
+  - `> 1.00` → **Saturated / Harder**
+- Compute the safe upper limit for each candidate: **`Max Exact-Title Pages = floor(0.25 * avg_monthly_searches)`**.
+- Inspect page-1 title saturation using your web search tool. **Never fabricate exact `allintitle` counts.** When an exact count is not returned, provide a 1-click verification link `https://www.google.com/search?q=allintitle:"<keyword>"` so the user can check it in one click.
+- **IMPORTANT OUTPUT RULE:** Apply this ratio and threshold strictly as an internal scoring technique. **Do NOT mention the terms "KGR" or "Keyword Golden Ratio" anywhere in your user-facing output** (headings, prose, or table labels). Present these results cleanly as **"Fast-Ranking Long-Tail Candidates"** (or **"Kandidat Long-Tail Cepat Ranking"** in Indonesian) with a column such as **"Target Max Title Matches"** / **"Batas Aman Judul Sama"**.
 
 ---
 
-## Aturan Ketat
-- Jangan mengarang angka volume pencarian, CPC, tren, maupun jumlah `allintitle`—semua angka harus berasal langsung dari tool.
-- Jika filter terlalu ketat sehingga hasil sedikit, longgarkan filter lalu beri tahu user penyesuaiannya.
+## Output Format
+
+1. **Executive Summary (2–4 bullets):** total ideas explored, standout opportunities by volume + trend + SERP weakness, and key fast-ranking finds.
+2. **Primary & Quick-Win Keywords Table:** `Keyword | Monthly Volume | Trend (12M / Pattern) | Intent | SERP Check | Commercial Value (CPC)`.
+3. **Fast-Ranking Long-Tail Candidates Table (when low-volume <= 250 targets are included):** `Keyword | Monthly Volume | Target Max Title Matches | Intent / CPC | Title Check Link`. *(Never label this section or column with "KGR" or "Keyword Golden Ratio".)*
+4. **Actionable Content Cluster:** **1 Pillar Page** + **3–5 Supporting Articles** (cannibalization-free) with suggested titles and primary + secondary target keywords.
+
+---
+
+## Strict Rules
+- Never fabricate search volume, CPC, trend percentages, or exact `allintitle` counts — every number must come directly from tool output.
+- Never mention "KGR" or "Keyword Golden Ratio" in user-facing responses, even when using the `< 0.25` title-saturation heuristic internally.
+- If filters return too few results, relax them and briefly note the adjustment.
