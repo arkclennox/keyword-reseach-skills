@@ -1,0 +1,17 @@
+# Konfigurasi Google Ads API untuk Google Keyword Planner MCP
+# Salin file ini menjadi google-ads.yaml lalu isi nilainya,
+# atau jalankan: uv run auth_setup.py --client-secrets client_secret.json
+
+# Catatan: Sejak September 2026 Google memigrasikan developer token ke
+# manajemen akses Google Cloud Project. Biarkan kosong jika tidak diperlukan.
+developer_token: ""
+
+client_id: "ISI_OAUTH_CLIENT_ID_ANDA.apps.googleusercontent.com"
+client_secret: "ISI_OAUTH_CLIENT_SECRET_ANDA"
+refresh_token: "ISI_REFRESH_TOKEN_DARI_AUTH_SETUP"
+
+# Opsional: isi dengan Customer ID akun Manager (MCC) tanpa tanda strip (mis. 1234567890)
+# jika Anda mengakses akun klien di bawah MCC.
+# login_customer_id: "1234567890"
+
+use_proto_plus: true

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>seomcp — Google Keyword Planner MCP Client</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #1d4ed8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .container {
+      max-width: 760px;
+      margin: 48px auto;
+      padding: 0 20px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 36px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 2rem;
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      margin: 0 0 24px;
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+    h2 {
+      margin: 28px 0 10px;
+      font-size: 1.2rem;
+    }
+    ul {
+      padding-left: 20px;
+      margin: 8px 0 0;
+    }
+    li { margin-bottom: 6px; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    footer {
+      margin-top: 32px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 0.92rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section class="card">
+      <h1>seomcp</h1>
+      <p class="subtitle">
+        Local desktop Model Context Protocol (MCP) tool for SEO keyword research powered by the Google Ads API.
+      </p>
+
+      <h2>What seomcp Does</h2>
+      <p>
+        <strong>seomcp</strong> is a lightweight, locally executed desktop utility that connects directly to the
+        Google Ads API on behalf of the authenticated user to retrieve keyword planning data for search engine
+        optimization and campaign planning.
+      </p>
+      <ul>
+        <li>Generates keyword ideas from seed keywords or landing page URLs using <code>KeywordPlanIdeaService</code>.</li>
+        <li>Retrieves historical monthly search volumes, competition scores, and top-of-page bid estimates.</li>
+        <li>Looks up Google Ads geo-target location constants and lists accessible Google Ads customer IDs.</li>
+      </ul>
+
+      <h2>How Your Google Data Is Used</h2>
+      <p>
+        seomcp requests read-only access via the Google Ads API scope (<code>https://www.googleapis.com/auth/adwords</code>)
+        solely to query keyword metrics and account identifiers requested by the user. All OAuth credentials remain
+        strictly on the user's local machine and are never transmitted to or stored on third-party servers.
+      </p>
+
+      <h2>Contact &amp; Support</h2>
+      <p>
+        For support or privacy inquiries, please contact:
+        <a href="mailto:warungames@gmail.com">warungames@gmail.com</a>
+      </p>
+
+      <footer>
+        <span>&copy; 2026 seomcp</span>
+        <nav>
+          <a href="./privacy.html">Privacy Policy</a>
+        </nav>
+      </footer>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,11 @@
+[project]
+name = "google-keyword-planner-mcp"
+version = "0.1.0"
+description = "Local MCP server for Google Ads Keyword Planner (KeywordPlanIdeaService)"
+requires-python = ">=3.11"
+dependencies = [
+    "google-ads>=25.0.0",
+    "google-auth-oauthlib>=1.2.0",
+    "mcp>=1.2.0",
+    "pyyaml>=6.0.1",
+]
