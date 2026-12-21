@@ -1,58 +1,63 @@
-# Google Keyword Planner MCP Server (Lokal & Gratis)
+# Keyword Research Skills + Google Keyword Planner MCP (Gratis & Lintas-Agent)
 
-MCP server lokal berbasis Python yang menghubungkan AI agent langsung ke **Google Ads API (`KeywordPlanIdeaService`)** tanpa langganan pihak ketiga.
-
-## Tool yang Tersedia
-- `list_accessible_customers` — Cek daftar Customer ID Google Ads yang bisa diakses.
-- `search_geo_targets` — Cari ID lokasi Google Ads (mis. Jakarta, Indonesia, US).
-- `get_google_autocomplete` — Gali saran long-tail & pertanyaan segar langsung dari Google Search Autocomplete (gratis, tanpa API key).
-- `generate_keyword_ideas` — Cari ide keyword + volume pencarian + kompetisi + kisaran bid CPC dari seed keyword atau URL, lengkap dengan filter `min_monthly_searches`, `max_monthly_searches` (mis. `<= 250` untuk KGR), `max_competition_index`, `include_terms`, dan `exclude_terms`.
-- `get_historical_metrics` — Ambil metrik historis, rincian bulanan, serta ringkasan tren otomatis (`direction`, `trend_3m_pct`, `yoy_pct`, `seasonality`, `peak_month`).
+Paket lengkap **MCP Server lokal + Agent Skill (`keyword-research`)** untuk riset keyword organik (SEO, blog, konten, dan affiliate) berbasis data asli **Google Keyword Planner (`KeywordPlanIdeaService`)** dan **Google Autocomplete** — **100% gratis tanpa langganan pihak ketiga**, dan kompatibel dengan berbagai AI coding agent (**Antigravity, Claude Code, Claude Desktop, Cursor, Codex, Gemini CLI, OpenCode**, dll.).
 
 ---
 
-## Panduan Setup Step-by-Step
+## Fitur Utama
 
-### Langkah 1: Siapkan Google Cloud Project & Aktifkan Google Ads API
-1. Buka [Google Cloud Console](https://console.cloud.google.com/).
-2. Buat project baru (mis. `keyword-planner-mcp`) atau pilih project yang sudah ada.
-3. Masuk ke **APIs & Services > Library**, cari **Google Ads API**, lalu klik **Enable**.
+### MCP Server (`server.py`)
+- `generate_keyword_ideas` — Cari ide keyword + volume pencarian + kompetisi + kisaran bid CPC dari seed keyword atau URL kompetitor, lengkap dengan filter `min_monthly_searches`, `max_monthly_searches` (mis. `<= 250` untuk KGR), `max_competition_index`, `include_terms`, dan `exclude_terms`.
+- `get_google_autocomplete` — Gali *long-tail keyword* & pertanyaan segar langsung dari Google Search Autocomplete (gratis, tanpa API key).
+- `get_historical_metrics` — Ambil metrik historis, rincian bulanan, serta ringkasan tren otomatis (`direction`, `trend_3m_pct`, `yoy_pct`, `seasonality`, `peak_month`).
+- `search_geo_targets` — Cari ID lokasi Google (`geo_target_ids`) untuk kota, provinsi, atau negara target.
+- `list_accessible_customers` — Cek daftar Customer ID Google Ads yang terhubung.
 
-### Langkah 2: Ajukan Basic Access (Wajib untuk Keyword Planner)
-1. Buka halaman **Google Ads API Overview** di Google Cloud Console.
-2. Secara default project baru hanya mendapat **Test Access** (dan **Explorer Access** tidak mencakup Keyword Planner).
-3. Ajukan **Basic Access** dan pastikan pada bagian **Permissible Use**, izin untuk **`KeywordPlanIdeaService` / `KeywordPlanService`** diaktifkan.
+### Agent Skill (`skills/keyword-research/SKILL.md`)
+- Kombinasi **Google Keyword Planner + Google Autocomplete** untuk long-tail segar dengan volume valid.
+- Analisis **Tren 12 Bulan & Musiman** otomatis (*Rising / Stable / Declining*, *Evergreen vs Seasonal*).
+- **SERP Reality Check** (cek kekuatan kompetitor halaman 1 Google).
+- **Keyword Golden Ratio (KGR)** lengkap dengan perhitungan batas aman `allintitle` (`floor(0.25 * volume)`) dan link cek 1-klik.
+- Penyusunan **Content Cluster** (Pillar + Supporting Articles) bebas kanibalisasi.
 
-### Langkah 3: Buat Kredensial OAuth 2.0
-1. Di Google Cloud Console, buka **APIs & Services > OAuth consent screen** (atau **Google Auth Platform**):
-   - Pilih tipe **External** (jika bukan akun Google Workspace).
-   - Tambahkan email Google Ads Anda di bagian **Test users**.
-2. Buka **APIs & Services > Credentials > Create Credentials > OAuth client ID**.
-3. Pilih Application type: **Desktop app**.
-4. Unduh file JSON-nya lalu simpan sebagai `client_secret.json` di folder ini.
+---
 
-### Langkah 4: Generate `refresh_token` & `google-ads.yaml`
-Jalankan perintah berikut di terminal (browser akan terbuka untuk login Google):
+## 1. Instalasi MCP Server
 
+### Prasyarat
+- Python 3.11+ dan [`uv`](https://docs.astral.sh/uv/)
+- Akun Google Ads aktif + Google Cloud Project dengan **Google Ads API** aktif dan **Basic Access** disetujui (OAuth Brand Verification selesai).
+
+### Setup Lokal
 ```bash
-cd /Users/myusufnur/.gemini/antigravity/scratch/google-keyword-planner-mcp
-uv run auth_setup.py --client-secrets client_secret.json
+git clone https://github.com/arkclennox/keyword-reseach-skills.git
+cd keyword-reseach-skills
+uv sync
 ```
 
-Jika Anda memakai akun Manager (MCC), tambahkan flag `--login-customer-id 1234567890`.
-File `google-ads.yaml` akan otomatis terbuat di folder proyek ini.
+### Generate Kredensial OAuth (`google-ads.yaml`)
+1. Di Google Cloud Console, buat **OAuth 2.0 Client ID** bertipe **Desktop app** lalu unduh file JSON-nya sebagai `client_secret.json` di root folder repo ini.
+2. Jalankan helper OAuth:
+   ```bash
+   uv run auth_setup.py --client-secrets client_secret.json
+   ```
+   *(Tambahkan `--login-customer-id 1234567890` jika menggunakan akun Manager/MCC).*
 
-### Langkah 5: Daftarkan ke Antigravity (`~/.gemini/config/mcp_config.json`)
-Tambahkan entri berikut ke `~/.gemini/config/mcp_config.json`:
+---
 
+## 2. Menghubungkan MCP Server ke Berbagai AI Agent
+
+Ganti `/PATH/TO/keyword-reseach-skills` dengan path folder hasil clone Anda, `uv` dengan path binary `uv` (cek via `which uv`), dan `1234567890` dengan Customer ID Google Ads Anda (10 digit tanpa strip).
+
+### Antigravity (`~/.gemini/config/mcp_config.json`) / Claude Desktop (`claude_desktop_config.json`) / Cursor (`.cursor/mcp.json`)
 ```json
 {
   "mcpServers": {
     "google-keyword-planner": {
-      "command": "/Users/myusufnur/.local/bin/uv",
+      "command": "uv",
       "args": [
         "--directory",
-        "/Users/myusufnur/.gemini/antigravity/scratch/google-keyword-planner-mcp",
+        "/PATH/TO/keyword-reseach-skills",
         "run",
         "server.py"
       ],
@@ -64,4 +69,41 @@ Tambahkan entri berikut ke `~/.gemini/config/mcp_config.json`:
 }
 ```
 
-> Ganti `1234567890` dengan Customer ID akun Google Ads Anda (10 digit tanpa tanda strip). Jika belum tahu, Anda bisa mengosongkannya dulu lalu panggil tool `list_accessible_customers`.
+### Claude Code (CLI)
+```bash
+claude mcp add google-keyword-planner \
+  -e GOOGLE_ADS_CUSTOMER_ID=1234567890 \
+  -- uv --directory /PATH/TO/keyword-reseach-skills run server.py
+```
+
+---
+
+## 3. Memasang Skill `keyword-research` Secara Global (Untuk Agent Apa Pun)
+
+Skill di folder [`skills/keyword-research/SKILL.md`](./skills/keyword-research/SKILL.md) mengikuti standar terbuka **Agent Skills**, sehingga bisa dipasang secara global di berbagai agent:
+
+### Cara Cepat (Lintas-Agent via `npx skills`)
+```bash
+npx skills add arkclennox/keyword-reseach-skills -g
+```
+
+### Cara Manual (Salin ke Folder Global Agent Anda)
+| Agent | Folder Skill Global |
+| :--- | :--- |
+| **Standar Lintas-Agent** (Codex, OpenCode, Antigravity, dll.) | `~/.agents/skills/keyword-research/SKILL.md` |
+| **Claude Code** | `~/.claude/skills/keyword-research/SKILL.md` |
+| **Antigravity** | `~/.gemini/config/skills/keyword-research/SKILL.md` |
+| **Cursor** | `~/.cursor/skills/keyword-research/SKILL.md` |
+
+Contoh perintah salin manual:
+```bash
+mkdir -p ~/.agents/skills/keyword-research
+cp skills/keyword-research/SKILL.md ~/.agents/skills/keyword-research/SKILL.md
+```
+
+---
+
+## Contoh Prompt
+- *"Pakai skill keyword-research, carikan 15 kandidat KGR (volume 30–250/bln) untuk niche kopi rumahan di Indonesia lengkap dengan SERP check."*
+- *"Riset keyword affiliate untuk kategori TWS 100 ribuan di Indonesia, gabungkan GKP + Google Autocomplete, lalu buatkan 1 Pillar + 4 Supporting Articles."*
+- *"Ambil ide keyword dari URL kompetitor `https://contoh.com/artikel` dan saring yang kompetisinya rendah."*
