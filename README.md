@@ -11,15 +11,15 @@ Compatible with **Antigravity, Claude Code, Claude Desktop, Cursor, Codex, Gemin
 ### MCP Server (`server.py`)
 - **`generate_keyword_ideas`** — Discover keyword ideas from seed keywords (up to 20) or competitor URLs, complete with search volume, competition index, CPC range, automatic trend summaries, and built-in filters (`min_monthly_searches`, `max_monthly_searches`, `max_competition_index`, `include_terms`, `exclude_terms`).
 - **`get_google_autocomplete`** — Mine fresh long-tail queries and user questions directly from Google Search Autocomplete (free, no API key required).
-- **`get_historical_metrics`** — Retrieve historical search volumes, monthly breakdowns, and automatic trend/seasonality summaries (`direction`, `trend_3m_pct`, `yoy_pct`, `seasonality`, `peak_month`) for up to 10,000 keywords.
+- **`get_historical_metrics`** — Retrieve historical search volumes, monthly breakdowns, and automatic trend/seasonality summaries (`direction`, `trend_3m_pct`, `yoy_pct`, `yoy_3m_pct`, `seasonality`, `peak_month`) for up to 10,000 keywords.
 - **`search_geo_targets`** — Look up Google Ads location IDs (`geo_target_ids`) for any country, region, or city.
 - **`list_accessible_customers`** — Verify connected Google Ads Customer IDs.
 
 ### Agent Skill (`skills/keyword-research/SKILL.md`)
 - Combines **Google Keyword Planner + Google Autocomplete** to uncover fresh long-tail opportunities with verified search volume.
-- Automatic **12-month trend & seasonality detection** (*Rising / Stable / Declining*, *Evergreen vs. Seasonal*).
+- Automatic **trend & seasonality detection** (*Rising / Stable / Declining*, *Evergreen vs. Seasonal*), checked against the same months last year.
 - **SERP Reality Check** to evaluate actual page-1 organic competition (forums/UGC vs. high-authority domains).
-- **Fast-ranking low-competition filtering** with title-saturation thresholds and one-click verification links.
+- **Fast-ranking low-competition filtering** with title-saturation thresholds based on `intitle:"keyword"` and one-click verification links.
 - **Anti-cannibalization Content Clusters** (1 Pillar Page + Supporting Articles mapped by search intent).
 
 ---

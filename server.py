@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -99,29 +100,52 @@ def _format_google_ads_error(exc: GoogleAdsException) -> dict[str, Any]:
     return result
 
 
+def _set_history_range(client: GoogleAdsClient, request: Any, months_back: int = 17) -> None:
+    """Minta riwayat lebih dari 12 bulan agar perbandingan tahunan bisa dihitung.
+
+    Default API hanya mengembalikan 12 bulan, sehingga bulan yang sama tahun lalu
+    tidak ikut. Rentang ini tidak mengubah avg_monthly_searches.
+    """
+    today = date.today()
+    start_index = today.year * 12 + (today.month - 1) - months_back
+    year_month_range = request.historical_metrics_options.year_month_range
+    month_enum = client.enums.MonthOfYearEnum
+    # MonthOfYearEnum: JANUARY = 2 ... DECEMBER = 13
+    year_month_range.start.year = start_index // 12
+    year_month_range.start.month = month_enum(start_index % 12 + 2)
+    year_month_range.end.year = today.year
+    year_month_range.end.month = month_enum(today.month + 1)
+
+
+def _pct_change(current: float, previous: float) -> float | None:
+    if previous <= 0:
+        return None
+    return round(((current - previous) / previous) * 100, 1)
+
+
 def _compute_trend_summary(monthly: list[dict[str, Any]]) -> dict[str, Any]:
-    """Hitung tren 3 bulan, YoY, bulan puncak, dan pola musiman dari data bulanan."""
+    """Hitung tren 3 bulan, YoY, bulan puncak, dan pola musiman dari data bulanan.
+
+    yoy_pct membandingkan bulan terakhir dengan bulan yang sama tahun lalu (butuh 13 bulan).
+    yoy_3m_pct membandingkan 3 bulan terakhir dengan 3 bulan yang sama tahun lalu (butuh 15 bulan).
+    Bulan puncak dan pola musiman dihitung dari 12 bulan terakhir.
+    """
     if not monthly:
         return {}
     volumes = [m["monthly_searches"] for m in monthly]
     total_months = len(volumes)
+    last_12 = monthly[-12:]
 
-    peak = max(monthly, key=lambda m: m["monthly_searches"])
-    avg_vol = sum(volumes) / total_months if total_months else 0
+    peak = max(last_12, key=lambda m: m["monthly_searches"])
+    avg_vol = sum(m["monthly_searches"] for m in last_12) / len(last_12)
 
-    trend_3m_pct = None
-    if total_months >= 6:
-        recent_3 = sum(volumes[-3:])
-        prev_3 = sum(volumes[-6:-3])
-        if prev_3 > 0:
-            trend_3m_pct = round(((recent_3 - prev_3) / prev_3) * 100, 1)
-
-    yoy_pct = None
-    if total_months >= 12:
-        latest = volumes[-1]
-        year_ago = volumes[-12]
-        if year_ago > 0:
-            yoy_pct = round(((latest - year_ago) / year_ago) * 100, 1)
+    trend_3m_pct = (
+        _pct_change(sum(volumes[-3:]), sum(volumes[-6:-3])) if total_months >= 6 else None
+    )
+    yoy_pct = _pct_change(volumes[-1], volumes[-13]) if total_months >= 13 else None
+    yoy_3m_pct = (
+        _pct_change(sum(volumes[-3:]), sum(volumes[-15:-12])) if total_months >= 15 else None
+    )
 
     if trend_3m_pct is not None and trend_3m_pct >= 15:
         direction = "RISING"
@@ -140,6 +164,7 @@ def _compute_trend_summary(monthly: list[dict[str, Any]]) -> dict[str, Any]:
         "direction": direction,
         "trend_3m_pct": trend_3m_pct,
         "yoy_pct": yoy_pct,
+        "yoy_3m_pct": yoy_3m_pct,
         "seasonality": seasonality,
         "peak_month": f"{peak['year']}-{peak['month']}",
         "peak_searches": peak["monthly_searches"],
@@ -168,7 +193,7 @@ def _extract_metrics(metrics: Any, include_monthly: bool = False) -> dict[str, A
         ]
         data["trend_summary"] = _compute_trend_summary(monthly_list)
         if include_monthly:
-            data["monthly_search_volumes"] = monthly_list
+            data["monthly_search_volumes"] = monthly_list[-12:]
     return data
 
 
@@ -279,6 +304,7 @@ def get_google_autocomplete(
     headers = {"User-Agent": "Mozilla/5.0"}
     seen: set[str] = set()
     suggestions: list[str] = []
+    queries_checked = 0
 
     try:
         for q in queries:
@@ -291,6 +317,7 @@ def get_google_autocomplete(
                 timeout=8,
             )
             resp.raise_for_status()
+            queries_checked += 1
             payload = resp.json()
             if isinstance(payload, list) and len(payload) > 1 and isinstance(payload[1], list):
                 for item in payload[1]:
@@ -305,12 +332,21 @@ def get_google_autocomplete(
             "seed": clean_seed,
             "lang": lang,
             "country": country,
-            "queries_checked": len(queries),
+            "queries_checked": queries_checked,
+            "queries_planned": len(queries),
             "count": len(suggestions),
             "suggestions": suggestions,
         }
     except Exception as exc:
-        return {"error": str(exc)}
+        # Jangan buang saran yang sudah terkumpul bila satu permintaan gagal.
+        return {
+            "error": str(exc),
+            "seed": clean_seed,
+            "queries_checked": queries_checked,
+            "queries_planned": len(queries),
+            "count": len(suggestions),
+            "suggestions": suggestions,
+        }
 
 
 @mcp.tool()
@@ -365,6 +401,8 @@ def generate_keyword_ideas(
         request.keyword_plan_network = (
             client.enums.KeywordPlanNetworkEnum.GOOGLE_SEARCH
         )
+
+        _set_history_range(client, request)
 
         targets = geo_target_ids if geo_target_ids is not None else ["2360"]
         for geo_id in targets:
@@ -461,6 +499,8 @@ def get_historical_metrics(
         request.keyword_plan_network = (
             client.enums.KeywordPlanNetworkEnum.GOOGLE_SEARCH
         )
+
+        _set_history_range(client, request)
 
         targets = geo_target_ids if geo_target_ids is not None else ["2360"]
         for geo_id in targets:
