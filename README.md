@@ -4,6 +4,8 @@ A free, local **Model Context Protocol (MCP) server** and cross-agent **Agent Sk
 
 Compatible with **Antigravity, Claude Code, Claude Desktop, Cursor, Codex, Gemini CLI, OpenCode**, and any MCP-compatible AI agent.
 
+📖 Full guide: [English](https://www.arkclennox.com/google-keyword-planner-mcp-for-ai-agents.html) · [Bahasa Indonesia](https://www.arkclennox.com/id/riset-keyword-dengan-ai-google-keyword-planner.html)
+
 ---
 
 ## Features
